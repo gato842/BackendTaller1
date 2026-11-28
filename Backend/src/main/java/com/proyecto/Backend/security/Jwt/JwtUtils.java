@@ -15,10 +15,10 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtUtils {
 
-    @Value("${jwt.secret.key:tu_clave_secreta_super_segura_de_al_menos_32_caracteres_123456}")
+    @Value("${JWT_SECRET:tu_clave_secreta_super_segura_de_al_menos_32_caracteres_123456}")
     private String secretKey;
 
-    @Value("${jwt.time.expiration:86400000}") // 1 día en milisegundos
+    @Value("${JWT_TIME_EXPIRATION:86400000}") // 1 día en milisegundos
     private String timeExpiration;
 
     private SecretKey getSignatureKey() {

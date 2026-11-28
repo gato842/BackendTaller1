@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -26,6 +27,9 @@ import com.proyecto.Backend.security.Jwt.JwtAuthenticationFilter;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    @Value("${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:[*],http://127.0.0.1:[*],capacitor://localhost}")
+    private String allowedOrigins;
+
     @Autowired
     private JwtAuthenticationFilter jwtAuthenticationFilter;
 
@@ -38,9 +42,29 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // 1. Permitir todas las peticiones OPTIONS (Preflight del navegador)
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // 2. Rutas públicas
+                        // El cambio de contraseña de otros usuarios requiere autoridad de administrador.
+                        .requestMatchers("/auth/admin/change-password").hasAuthority("ROLE_ADMIN")
+                        // El usuario puede cambiar su propia contraseña con una sesión autenticada.
+                        .requestMatchers("/auth/change-password/**").authenticated()
+                        // Las operaciones de catalogo y administracion se reservan al administrador.
+                        .requestMatchers(HttpMethod.POST, "/textos", "/textos/**", "/ejemplares", "/ejemplares/**",
+                                "/roles", "/roles/", "/roles/**", "/menu", "/menu/", "/menu/**", "/digitales/**")
+                                .hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/textos", "/textos/**", "/ejemplares", "/ejemplares/**",
+                                "/roles", "/roles/**", "/menu", "/menu/**")
+                                .hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/textos", "/textos/**", "/ejemplares", "/ejemplares/**",
+                                "/roles", "/roles/**", "/menu", "/menu/**")
+                                .hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/textos", "/textos/**", "/ejemplares", "/ejemplares/**",
+                                "/roles", "/roles/**", "/menu", "/menu/**")
+                                .hasAuthority("ROLE_ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/digitales/**").permitAll()
+                        // Las imágenes se muestran en el frontend como recursos públicos; las cargas siguen protegidas.
+                        .requestMatchers(HttpMethod.GET, "/media/**").permitAll()
+                        // 3. Rutas públicas
                         .requestMatchers("/auth/**", "/error").permitAll()
-                        // 3. Rutas aseguradas con token
+                        // 4. Rutas aseguradas con token
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
@@ -51,9 +75,12 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         
-        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
+        configuration.setAllowedOriginPatterns(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toList());
         
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD"));
         
         configuration.setAllowedHeaders(Arrays.asList(
                 "Authorization",

@@ -2,24 +2,30 @@ package com.proyecto.Backend.models;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
 @Getter
-@Setter 
+@Setter
 @Table(name = "persona")
 public class PersonaModel {
     
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "codper")
-    int codper;
+    Integer codper;
 
     @Column(name = "nombre")
     String nombre;
@@ -45,9 +51,11 @@ public class PersonaModel {
     @OneToOne(mappedBy = "persona")
     private Usuario usuario;
 
-    @OneToOne(mappedBy = "persona") 
+    @JsonIgnore
+    @OneToOne(mappedBy = "persona")
     private DatosModel datos;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "persona")
     private List<TelefonosModel> telefonos;
 

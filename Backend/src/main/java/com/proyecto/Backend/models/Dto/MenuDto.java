@@ -10,6 +10,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder 
 public class MenuDto {
-    private int codm;
+    private Integer codm;
     private String nombre;    
 }

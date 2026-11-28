@@ -23,7 +23,7 @@ public class RolesModel {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "codr")
-    int codr;
+    Integer codr;
 
     @Column(name = "nombre")
     String nombre;

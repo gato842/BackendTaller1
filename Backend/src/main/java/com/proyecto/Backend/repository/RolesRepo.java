@@ -10,11 +10,11 @@ import com.proyecto.Backend.models.MenuModel;
 import com.proyecto.Backend.models.RolesModel;
 
 public interface RolesRepo extends JpaRepository<RolesModel, Integer> {
+    List<RolesModel> findByEstado(Integer estado);
     
     // Corregido a 'rol' y 'codr'
     @Query(value = "SELECT * FROM rol WHERE codr = :codr", nativeQuery = true)
     RolesModel findByIdrol(@Param("codr") Integer codr);
-    // Corregido a 'rolmenu'
-    @Query(value = "select m.* from rolmenu rm inner join menu m ON rm.codm = m.codm WHERE rm.codr = :codr", nativeQuery = true)
+    @Query("SELECT DISTINCT m FROM MenuModel m JOIN m.roles r LEFT JOIN FETCH m.procesos WHERE r.codr = :codr")
     List<MenuModel> getMenus(@Param("codr") Integer codr);
 }

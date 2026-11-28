@@ -46,6 +46,16 @@ public class TelefonosController {
         );
     }
 
+    @GetMapping("/persona/{codper}")
+    public List<TelefonosResponseDTO> getTelefonosByPersona(@PathVariable Integer codper) {
+        return telefonosService.getTelefonosByPersona(codper).stream()
+            .map(telefono -> new TelefonosResponseDTO(
+                telefono.getNumero(),
+                telefono.getPersona().getCodper()
+            ))
+            .toList();
+    }
+
     @PostMapping("/")
     public ResponseEntity<TelefonosResponseDTO> saveTelefono(
         @Valid @RequestBody TelefonosRequestDTO telefono
@@ -56,7 +66,6 @@ public class TelefonosController {
         );
     }
 
-    /** Registra uno o varios teléfonos en una llamada separada de Persona/Datos. */
     @PostMapping("/lote")
     public ResponseEntity<List<TelefonosResponseDTO>> saveTelefonos(
         @Valid @RequestBody TelefonosLoteRequestDTO request
@@ -86,4 +95,3 @@ public class TelefonosController {
     }
 
 }
-

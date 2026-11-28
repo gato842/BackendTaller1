@@ -28,7 +28,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
-        return request.getServletPath().startsWith("/auth/");
+        String servletPath = request.getServletPath();
+        return servletPath.startsWith("/auth/")
+                && !servletPath.equals("/auth/change-password")
+                && !servletPath.equals("/auth/admin/change-password");
     }
 
     @Override

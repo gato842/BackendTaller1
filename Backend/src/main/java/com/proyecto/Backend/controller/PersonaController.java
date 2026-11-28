@@ -12,8 +12,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.proyecto.Backend.models.PersonaModel;
 import com.proyecto.Backend.models.Dto.DatosResponseDTO;
@@ -21,9 +23,9 @@ import com.proyecto.Backend.models.Dto.PersonaConDatosRequestDTO;
 import com.proyecto.Backend.models.Dto.PersonaConDatosResponseDTO;
 import com.proyecto.Backend.models.Dto.PersonaDetalleResponseDTO;
 import com.proyecto.Backend.models.Dto.PersonaResponseDTO;
-import com.proyecto.Backend.models.Dto.PersonaUpdateRequestDTO;
 import com.proyecto.Backend.models.Dto.TelefonosResponseDTO;
 import com.proyecto.Backend.repository.TelefonosRepo;
+import com.proyecto.Backend.services.MediaService;
 import com.proyecto.Backend.services.PersonaService;
 import jakarta.validation.Valid;
 
@@ -37,6 +39,9 @@ public class PersonaController {
 
     @Autowired
     private TelefonosRepo telefonosRepo;
+
+    @Autowired
+    private MediaService mediaService;
 
     @GetMapping("/{id}")
     public PersonaDetalleResponseDTO getPersona(@PathVariable Integer id) {
@@ -73,24 +78,75 @@ public class PersonaController {
         return new PersonaDetalleResponseDTO(toResponse(persona), datos, telefonos);
     }
 
-    @PostMapping("/con-datos")
+    @PostMapping(value = "/con-datos", consumes = "application/json")
     public ResponseEntity<PersonaConDatosResponseDTO> savePersonaConDatos(
         @Valid @RequestBody PersonaConDatosRequestDTO request
     ) {
-        PersonaModel saved = personaService.savePersonaConDatos(request);
+        var result = personaService.savePersonaConDatos(request);
+        return buildCreatedResponse(result, request);
+    }
+
+    @PostMapping(value = "/con-datos", consumes = "multipart/form-data")
+    public ResponseEntity<PersonaConDatosResponseDTO> savePersonaConDatosConFoto(
+        @Valid @RequestPart("request") PersonaConDatosRequestDTO request,
+        @RequestPart(value = "foto", required = false) MultipartFile foto
+    ) {
+        String storedPhoto = foto == null || foto.isEmpty() ? null : mediaService.store(foto);
+        try {
+            var result = storedPhoto == null
+                ? personaService.savePersonaConDatos(request)
+                : personaService.savePersonaConDatos(request, storedPhoto);
+            return buildCreatedResponse(result, request);
+        } catch (RuntimeException exception) {
+            if (storedPhoto != null) {
+                deleteStoredPhotoOnFailure(storedPhoto, exception);
+            }
+            throw exception;
+        }
+    }
+
+    private ResponseEntity<PersonaConDatosResponseDTO> buildCreatedResponse(
+        PersonaService.PersonaConDatosResult result,
+        PersonaConDatosRequestDTO request
+    ) {
+        PersonaModel saved = result.persona();
+
+        List<TelefonosResponseDTO> telefonosResponse = result.telefonos().stream()
+            .map(tel -> new TelefonosResponseDTO(tel.getNumero(), saved.getCodper()))
+            .toList();
+
         PersonaConDatosResponseDTO response = new PersonaConDatosResponseDTO(
             toResponse(saved),
-            new DatosResponseDTO(request.ci(), saved.getCodper())
+            new DatosResponseDTO(request.ci(), saved.getCodper()),
+            telefonosResponse
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = "application/json")
     public PersonaResponseDTO updatePersona(
         @PathVariable Integer id,
-        @Valid @RequestBody PersonaUpdateRequestDTO request
+        @Valid @RequestBody PersonaConDatosRequestDTO request
     ) {
         return toResponse(personaService.updatePersona(id, request));
+    }
+
+    @PutMapping(value = "/{id}", consumes = "multipart/form-data")
+    public PersonaResponseDTO updatePersonaConFoto(
+        @PathVariable Integer id,
+        @Valid @RequestPart("request") PersonaConDatosRequestDTO request,
+        @RequestPart(value = "foto", required = false) MultipartFile foto
+    ) {
+        String storedPhoto = foto == null || foto.isEmpty() ? null : mediaService.store(foto);
+        try {
+            PersonaModel updated = personaService.updatePersona(id, request, storedPhoto);
+            return toResponse(updated);
+        } catch (RuntimeException exception) {
+            if (storedPhoto != null) {
+                deleteStoredPhotoOnFailure(storedPhoto, exception);
+            }
+            throw exception;
+        }
     }
 
     /** Anulación lógica: conserva el historial y evita borrar la persona físicamente. */
@@ -107,9 +163,17 @@ public class PersonaController {
     private PersonaResponseDTO toResponse(PersonaModel persona) {
         return new PersonaResponseDTO(
             persona.getCodper(), persona.getNombre(), persona.getAp(), persona.getAm(),
-            persona.getGenero(), persona.getEstado(), persona.getTipoper(), persona.getFoto()
+            persona.getGenero(), persona.getEstado(), persona.getTipoper(), persona.getFoto(),
+            persona.getUsuario() == null ? null : persona.getUsuario().getUsername()
         );
     }
 
-}
+    private void deleteStoredPhotoOnFailure(String fileName, RuntimeException originalException) {
+        try {
+            mediaService.delete(fileName);
+        } catch (RuntimeException cleanupException) {
+            originalException.addSuppressed(cleanupException);
+        }
+    }
 
+}

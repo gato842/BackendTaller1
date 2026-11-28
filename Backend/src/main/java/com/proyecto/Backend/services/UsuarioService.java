@@ -4,11 +4,13 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.proyecto.Backend.models.Dto.RolDto;
 import com.proyecto.Backend.models.PersonaModel;
 import com.proyecto.Backend.models.Usuario;
 import com.proyecto.Backend.repository.PersonaRepo;
+import com.proyecto.Backend.repository.TelefonosRepo;
 import com.proyecto.Backend.repository.UsuariosRepo;
 
 @Service
@@ -20,13 +22,18 @@ public class UsuarioService {
     @Autowired 
     private PersonaRepo personaRepo;
 
-    public List getRolesPorUsuario(String username) {
+    @Autowired
+    private TelefonosRepo telefonosRepo;
+
+    @Transactional(readOnly = true)
+    public List<RolDto> getRolesPorUsuario(String username) {
         Usuario usuario = usuarioRepo.findById(username).orElse(null);
         if (usuario == null || usuario.getRoles() == null) {
             return List.of();
         }
 
         return usuario.getRoles().stream()
+                .filter(rol -> rol.getEstado() != null && rol.getEstado() == 1)
                 .map(rol -> new RolDto(rol.getCodr(), rol.getNombre(), rol.getEstado()))
                 .toList();
     }
@@ -42,7 +49,7 @@ public class UsuarioService {
     public Integer getCiUsuario(String username) {
         Usuario usuario = usuarioRepo.findById(username).orElse(null);
         if (usuario == null || usuario.getPersona() == null) {
-            return null; // o 0 si prefieres número
+            return null; 
         }
 
         PersonaModel persona = personaRepo.findById(usuario.getPersona().getCodper()).orElse(null);
@@ -51,5 +58,15 @@ public class UsuarioService {
         }
 
         return persona.getDatos().getCi();
+    }
+    public Integer getTelefonoUsuario(String username) {
+        Usuario usuario = usuarioRepo.findById(username).orElse(null);
+        if (usuario == null || usuario.getPersona() == null) {
+            return null;
+        }
+
+        var telefono = telefonosRepo
+                .findFirstByPersona_CodperOrderByNumeroAsc(usuario.getPersona().getCodper());
+        return telefono != null ? telefono.getNumero() : null;
     }
 }

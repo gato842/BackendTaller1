@@ -8,6 +8,7 @@ public record PersonaResponseDTO(
     String genero,
     Integer estado,
     String tipoper,
-    String foto
+    String foto,
+    String username
 ) {
 }

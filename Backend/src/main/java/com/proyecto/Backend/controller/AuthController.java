@@ -17,9 +17,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.proyecto.Backend.models.Dto.AuthResponseDTO;
+import com.proyecto.Backend.models.Dto.ChangePasswordRequestDTO;
 import com.proyecto.Backend.models.Dto.LoginRequestDTO;
 import com.proyecto.Backend.models.Dto.RegisterRequestDTO;
+import com.proyecto.Backend.models.PersonaModel;
 import com.proyecto.Backend.models.Usuario;
+import com.proyecto.Backend.repository.PersonaRepo;
 import com.proyecto.Backend.repository.UsuariosRepo;
 import com.proyecto.Backend.security.Jwt.JwtUtils;
 import com.proyecto.Backend.services.UsuarioService;
@@ -37,6 +40,9 @@ public class AuthController {
 
     @Autowired
     private UsuariosRepo usuarioRepo;
+
+    @Autowired
+    private PersonaRepo personaRepo;
 
     @Autowired
     private UsuarioService usuarioService;
@@ -83,35 +89,91 @@ public class AuthController {
         }
     }
 
-    @PostMapping("/register")
-public ResponseEntity<AuthResponseDTO> register(@RequestBody RegisterRequestDTO registerDTO) {
     
-    if (usuarioRepo.existsByUsername(registerDTO.getUsername())) {
-        AuthResponseDTO response = AuthResponseDTO.builder()
-                .message("El nombre de usuario ya está registrado.")
-                .status(false)
+
+    @PostMapping("/register")
+    public ResponseEntity<AuthResponseDTO> register(@Valid @RequestBody RegisterRequestDTO registerDTO) {
+        if (usuarioRepo.existsByUsername(registerDTO.getUsername())) {
+            AuthResponseDTO response = AuthResponseDTO.builder()
+                    .message("El nombre de usuario ya está registrado.")
+                    .status(false)
+                    .build();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        }
+
+        PersonaModel persona = null;
+        if (registerDTO.getCodper() != null) {
+            persona = personaRepo.findById(registerDTO.getCodper()).orElse(null);
+            if (persona == null) {
+                AuthResponseDTO response = AuthResponseDTO.builder()
+                        .message("No existe una persona con codper " + registerDTO.getCodper() + ".")
+                        .status(false)
+                        .build();
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+            }
+
+            if (usuarioRepo.existsByPersona_Codper(registerDTO.getCodper())) {
+                AuthResponseDTO response = AuthResponseDTO.builder()
+                        .message("La persona ya tiene un usuario registrado.")
+                        .status(false)
+                        .build();
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+            }
+        }
+
+        Usuario nuevoUsuario = Usuario.builder()
+                .username(registerDTO.getUsername())
+                .password(passwordEncoder.encode(registerDTO.getPassword()))
+                .estado(1)
+                .enabled(true)
+                .persona(persona)
                 .build();
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+
+        usuarioRepo.save(nuevoUsuario);
+
+        String token = jwtUtils.generateToken(nuevoUsuario.getUsername());
+
+        AuthResponseDTO response = AuthResponseDTO.builder()
+                .username(nuevoUsuario.getUsername())
+                .message("Usuario registrado con éxito.")
+                .token(token)
+                .status(true)
+                .build();
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    Usuario nuevoUsuario = Usuario.builder()
-            .username(registerDTO.getUsername())
-            .password(passwordEncoder.encode(registerDTO.getPassword()))
-            .estado(1)
-            .enabled(true)
-            .build();
+    @PostMapping("/change-password")
+    public ResponseEntity<Void> changePassword(
+            @Valid @RequestBody ChangePasswordRequestDTO request,
+            Authentication authentication
+    ) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        if (!request.getUsername().equals(authentication.getName())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
 
-    usuarioRepo.save(nuevoUsuario);
+        Usuario usuario = usuarioRepo.findById(authentication.getName())
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No existe el usuario autenticado."
+                ));
+        usuario.setPassword(passwordEncoder.encode(request.getPassword()));
+        usuarioRepo.save(usuario);
+        return ResponseEntity.noContent().build();
+    }
 
-    String token = jwtUtils.generateToken(nuevoUsuario.getUsername());
-
-    AuthResponseDTO response = AuthResponseDTO.builder()
-            .username(nuevoUsuario.getUsername())
-            .message("Usuario registrado con éxito.")
-            .token(token)
-            .status(true)
-            .build();
-
-    return ResponseEntity.status(HttpStatus.CREATED).body(response);
-}
+    @PostMapping("/admin/change-password")
+    public ResponseEntity<Void> changePasswordAsAdmin(
+            @Valid @RequestBody ChangePasswordRequestDTO request
+    ) {
+        Usuario usuario = usuarioRepo.findById(request.getUsername())
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "No existe el usuario " + request.getUsername()
+                ));
+        usuario.setPassword(passwordEncoder.encode(request.getPassword()));
+        usuarioRepo.save(usuario);
+        return ResponseEntity.noContent().build();
+    }
 }

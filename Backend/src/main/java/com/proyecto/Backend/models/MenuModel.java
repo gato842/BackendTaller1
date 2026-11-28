@@ -20,7 +20,7 @@ public class MenuModel {
 
     @Id
     @Column(name = "codm")
-    int codm;
+    Integer codm;
     
     @Column(name = "nombre")
     String nombre;

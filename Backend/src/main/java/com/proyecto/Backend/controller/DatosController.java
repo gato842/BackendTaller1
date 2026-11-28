@@ -24,9 +24,9 @@ public class DatosController {
     @Autowired
     private DatosService datosService;
 
-    @GetMapping("/{ci}")
-    public DatosResponseDTO getDatos(@PathVariable Integer ci) {
-        var datos = datosService.getDatos(ci);
+    @GetMapping("/{id}")
+    public DatosResponseDTO getDatos(@PathVariable Integer id) {
+        var datos = datosService.getDatos(id);
         if (datos == null) {
             throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND,

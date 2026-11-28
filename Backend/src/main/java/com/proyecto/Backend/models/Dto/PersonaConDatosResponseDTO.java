@@ -1,4 +1,10 @@
 package com.proyecto.Backend.models.Dto;
 
-public record PersonaConDatosResponseDTO(PersonaResponseDTO persona, DatosResponseDTO datos) {
+import java.util.List;
+
+public record PersonaConDatosResponseDTO(
+    PersonaResponseDTO persona,
+    DatosResponseDTO datos,
+    List<TelefonosResponseDTO> telefonos
+) {
 }

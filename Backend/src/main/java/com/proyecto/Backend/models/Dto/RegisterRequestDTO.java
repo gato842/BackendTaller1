@@ -13,4 +13,6 @@ public class RegisterRequestDTO {
 
     @NotBlank(message = "La contraseña es obligatoria.")
     private String password;
+
+    private Integer codper;
 }

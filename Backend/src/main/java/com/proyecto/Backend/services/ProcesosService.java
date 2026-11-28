@@ -19,7 +19,7 @@ public class ProcesosService {
         return procesosrepo.findAll();
     }
     
-    public ProcesosModel get(int id) {
+    public ProcesosModel get(Integer id) {
         return procesosrepo.findById(id).orElse(null);
     }
 }

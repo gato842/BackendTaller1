@@ -18,7 +18,7 @@ import lombok.Setter;
 public class TelefonosModel {
     @Id 
     @Column 
-    int numero;
+    Integer numero;
 
     @JsonIgnore
     @ManyToOne(optional = false)

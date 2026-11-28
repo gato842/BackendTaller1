@@ -32,6 +32,16 @@ public class TelefonosService {
         return telefonosRepo.findById(id).orElse(null);
     }
 
+    public List<TelefonosModel> getTelefonosByPersona(Integer codper) {
+        if (!personaRepo.existsById(codper)) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "No existe una persona con codper " + codper
+            );
+        }
+        return telefonosRepo.findAllByPersona_Codper(codper);
+    }
+
     @Transactional
     public TelefonosModel saveTelefono(TelefonosRequestDTO request) {
         if (telefonosRepo.existsById(request.numero())) {

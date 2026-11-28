@@ -20,6 +20,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -41,6 +42,7 @@ public class Usuario implements UserDetails {
     @Column(name = "login",unique=true,nullable=false)
     String username;
 
+    @JsonIgnore
     @Column(name= "password")
     String password;
 
@@ -61,14 +63,35 @@ public class Usuario implements UserDetails {
     )
     private List<RolesModel> roles;
 
+    @JsonIgnore
+    @OneToMany(
+        mappedBy = "usuario",
+        fetch = FetchType.LAZY
+    )
+    private List<MprestamoModel> prestamos;
 
+    @JsonIgnore
+    @OneToMany(
+        mappedBy = "anula",
+        fetch = FetchType.LAZY
+    )
+    private List<EjemplaresModel> anula;
 
+    @JsonIgnore
+    @OneToMany(
+        mappedBy = "registra",
+        fetch = FetchType.LAZY
+    )
+    private List<EjemplaresModel> registra;
    
 private boolean enabled = true;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(roles.toString()));
+        return roles == null ? List.of() : roles.stream()
+                .filter(role -> role.getEstado() != null && role.getEstado() == 1)
+                .map(role -> new SimpleGrantedAuthority(role.getNombre()))
+                .toList();
     }
 
     @Override

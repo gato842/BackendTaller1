@@ -1,5 +1,7 @@
 package com.proyecto.Backend.models.Dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -12,7 +14,10 @@ import lombok.Setter;
 @NoArgsConstructor
 @Builder 
 public class RolDto {
-    private int codr;
+    private Integer codr;
+
+    @NotBlank
+    @Size(max = 40)
     private String nombre;
     private Integer estado;
 }

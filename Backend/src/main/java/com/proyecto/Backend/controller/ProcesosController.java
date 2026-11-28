@@ -24,7 +24,7 @@ public class ProcesosController {
         return procesosService.get();
     }
     @GetMapping("/{id}")
-    public ProcesosModel getProceso(@PathVariable int id) {
+    public ProcesosModel getProceso(@PathVariable Integer id) {
         return procesosService.get(id);
     }
     

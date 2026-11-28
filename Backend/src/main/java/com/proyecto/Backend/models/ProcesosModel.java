@@ -2,6 +2,8 @@ package com.proyecto.Backend.models;
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -18,7 +20,7 @@ public class ProcesosModel {
     
     @Id
     @Column(name = "codp")
-    int codp;
+    Integer codp;
 
     @Column(name = "nombre")
     String nombre;
@@ -29,6 +31,7 @@ public class ProcesosModel {
     @Column(name = "estado")
     Integer estado;
 
+    @JsonIgnore
     @ManyToMany(mappedBy="procesos")
     List<MenuModel> menus;
 

@@ -2,6 +2,9 @@ package com.proyecto.Backend.controller;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.proyecto.Backend.models.Dto.SaludoDto;
+
 import org.springframework.web.bind.annotation.GetMapping;
 
 
@@ -10,7 +13,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class SaludoController {
     
     @GetMapping("/")
-    public String saludo() {
-        return "Saludo Adecuado";
+    public SaludoDto saludo() {
+        SaludoDto saludo = new SaludoDto();
+        saludo.setMensaje("Saludo Adecuado");
+
+        return saludo;
     }
 }

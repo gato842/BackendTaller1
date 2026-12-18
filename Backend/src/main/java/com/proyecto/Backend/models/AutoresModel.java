@@ -22,22 +22,22 @@ public class AutoresModel {
     
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column 
+    @Column(nullable = false, unique = true)
     Integer coda;
 
-    @Column 
+    @Column(nullable = false, length = 60)
     String nombre;
 
-    @Column 
+    @Column(length = 40)
     String ap;
 
-    @Column 
+    @Column(length = 40)
     String am;
 
-    @Column 
+    @Column(length = 1)
     String genero;
 
-    @Column
+    @Column(nullable=false)
     Integer estado;
 
     @JsonIgnore

@@ -22,16 +22,16 @@ public class TiposModel {
     
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column 
+    @Column(nullable = false, unique = true)
     Integer codtipo;
 
-    @Column 
+    @Column(nullable = false, length = 40)
     String nombre;
 
-    @Column
+    @Column(nullable = false)
     Integer estado;
 
-    @Column 
+    @Column(nullable = false)
     Integer sw;
 
     @OneToMany

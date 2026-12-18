@@ -39,14 +39,14 @@ import lombok.Setter;
 public class Usuario implements UserDetails {
     
     @Id
-    @Column(name = "login",unique=true,nullable=false)
+    @Column(name = "login",unique=true,nullable=false, length = 15)
     String username;
 
     @JsonIgnore
-    @Column(name= "password")
+    @Column(name= "password",length=200,nullable=false)
     String password;
 
-    @Column(name = "estado")
+    @Column(name = "estado",nullable=false)
     Integer estado;
 
     @JsonIgnore 

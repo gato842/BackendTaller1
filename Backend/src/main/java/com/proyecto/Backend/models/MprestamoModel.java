@@ -27,27 +27,27 @@ public class MprestamoModel {
     @Column(name = "codp")
     Integer codp;
 
-    @Column 
+    @Column(name = "fecha",nullable=false)
     Date fecha;
 
-    @Column
+    @Column(name = "fini",nullable=false)
     Date fini;
 
-    @Column 
+    @Column(name = "ffin",nullable=false)
     Date ffin;
 
-    @Column
+    @Column(name = "tipopres",nullable=false)
     Integer tipopres;
 
-    @Column
+    @Column(name = "estado",nullable=false)
     Integer estado;
 
-    @ManyToOne 
-    @JoinColumn (name = "login", referencedColumnName = "login")
+    @ManyToOne
+    @JoinColumn (name = "login", referencedColumnName = "login",nullable=false)
     private Usuario usuario;
 
     @ManyToOne
-    @JoinColumn (name = "ci", referencedColumnName = "ci")
+    @JoinColumn (name = "ci", referencedColumnName = "ci",nullable=false)
     private DatosModel ci;
     
 

@@ -22,13 +22,13 @@ public class EjemplaresModel {
     
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "codinv")
+    @Column(name = "codinv",nullable=false, unique=true)
     Integer codinv;
 
-    @Column
+    @Column(nullable=false)
     Integer estado;
 
-    @Column 
+    @Column(nullable=false)
     Integer disponible;
 
     @JsonIgnore
@@ -40,11 +40,11 @@ public class EjemplaresModel {
     private Usuario anula;
 
     @ManyToOne
-    @JoinColumn(name = "registra", referencedColumnName = "login")
+    @JoinColumn(name = "registra", referencedColumnName = "login",nullable=false)
     private Usuario registra;
 
     @ManyToOne
-    @JoinColumn (name = "codt", referencedColumnName = "codt")
+    @JoinColumn (name = "codt", referencedColumnName = "codt",nullable=false)
     private TextosModel texto;
 
     @JsonIgnore

@@ -23,10 +23,10 @@ public class Ddevol {
 
     @JsonIgnore
     @ManyToOne
-    @JoinColumn(name = "codinv", referencedColumnName = "codinv")
+    @JoinColumn(name = "codinv", referencedColumnName = "codinv",nullable=false)
     private EjemplaresModel ejemplar;
 
     @ManyToOne 
-    @JoinColumn (name = "codd", referencedColumnName = "codd")
+    @JoinColumn (name = "codd", referencedColumnName = "codd",nullable=false)
     private MdevolModel mdevol;
 }

@@ -21,7 +21,7 @@ import lombok.Setter;
 public class DatosModel {
 
     @Id 
-    @Column(name = "ci")
+    @Column(name = "ci",nullable = false, unique = true)
     private Integer ci;
 
     @JsonIgnore

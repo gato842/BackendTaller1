@@ -25,10 +25,10 @@ public class RolesModel {
     @Column(name = "codr")
     Integer codr;
 
-    @Column(name = "nombre")
+    @Column(name = "nombre",nullable=false,length = 40)
     String nombre;
 
-    @Column(name = "estado")
+    @Column(name = "estado",nullable=false)
     Integer estado;
     
     @JsonIgnore 

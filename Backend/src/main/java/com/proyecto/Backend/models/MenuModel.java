@@ -25,10 +25,10 @@ public class MenuModel {
     @Column(name = "codm")
     Integer codm;
     
-    @Column(name = "nombre")
+    @Column(name = "nombre",nullable=false,length = 40)
     String nombre;
 
-    @Column(name = "estado")
+    @Column(name = "estado",nullable=false)
     Integer estado;
 
     @ManyToMany

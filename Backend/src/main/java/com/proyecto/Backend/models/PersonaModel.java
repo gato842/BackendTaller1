@@ -24,25 +24,25 @@ public class PersonaModel {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "codper")
+    @Column(name = "codper",nullable = false, unique = true)
     Integer codper;
 
-    @Column(name = "nombre")
+    @Column(name = "nombre",nullable = false, length = 60)
     String nombre;
 
-    @Column(name = "ap")
+    @Column(name = "ap",length = 40)
     String ap;
 
-    @Column(name = "am")
+    @Column(name = "am",length = 40)
     String am;
 
-    @Column(name = "genero")
+    @Column(name = "genero",nullable = false,length = 1)
     String genero;
 
-    @Column(name = "estado")
+    @Column(name = "estado",nullable = false)
     Integer estado;
 
-    @Column(name = "tipoper")
+    @Column(name = "tipoper",nullable = false,length = 1)
     String tipoper;
 
     @Column(name = "foto")

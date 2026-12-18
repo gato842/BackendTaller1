@@ -17,7 +17,7 @@ import lombok.Setter;
 @Table(name = "telefonos")
 public class TelefonosModel {
     @Id 
-    @Column 
+    @Column(name = "numero",nullable = false, unique = true)
     Integer numero;
 
     @JsonIgnore

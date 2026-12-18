@@ -19,13 +19,13 @@ public class EditorialModel {
     
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column
+    @Column(nullable = false, unique = true)
     Integer code;
 
-    @Column
+    @Column(nullable = false, length = 40)
     String nombre;
 
-    @Column
+    @Column(nullable = false)
     Integer estado;
 
 }

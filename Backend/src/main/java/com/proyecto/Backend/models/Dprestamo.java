@@ -22,16 +22,16 @@ public class Dprestamo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer coddp;
 
-    @Column(name = "estado")
+    @Column(name = "estado",nullable=false)
     private Integer estado;
 
     @JsonIgnore
-    @ManyToOne 
-    @JoinColumn(name = "codinv", referencedColumnName = "codinv")
+    @ManyToOne
+    @JoinColumn(name = "codinv", referencedColumnName = "codinv",nullable=false)
     private EjemplaresModel ejemplar;
 
     @ManyToOne 
-    @JoinColumn(name = "codp", referencedColumnName = "codp")
+    @JoinColumn(name = "codp", referencedColumnName = "codp",nullable=false)
     private MprestamoModel mprestamo;
 }
 

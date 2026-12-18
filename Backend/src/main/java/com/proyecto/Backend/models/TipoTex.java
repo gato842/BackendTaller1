@@ -22,17 +22,17 @@ public class TipoTex {
     @GeneratedValue(strategy = GenerationType.IDENTITY) 
     private Integer codtx;
 
-    @Column(name = "docum")
+    @Column(name = "docum",length=200)
     private String docum;
 
     @ManyToOne
-    @JoinColumn(name = "codtipo", referencedColumnName = "codtipo")
+    @JoinColumn(name = "codtipo", referencedColumnName = "codtipo",nullable = false)
     @JsonIgnore
     private TiposModel codtipo;
 
     @JsonIgnore
     @ManyToOne 
-    @JoinColumn(name = "codt", referencedColumnName = "codt")
+    @JoinColumn(name = "codt", referencedColumnName = "codt",nullable = false)
     private TextosModel codt;
 
 }

@@ -22,13 +22,13 @@ public class ProcesosModel {
     @Column(name = "codp")
     Integer codp;
 
-    @Column(name = "nombre")
+    @Column(name = "nombre",nullable=false,length = 40)
     String nombre;
 
-    @Column(name = "enlace")
+    @Column(name = "enlace",nullable=false,length = 60)
     String enlace;
 
-    @Column(name = "estado")
+    @Column(name = "estado",nullable=false)
     Integer estado;
 
     @JsonIgnore

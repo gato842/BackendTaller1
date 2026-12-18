@@ -27,16 +27,16 @@ public class TextosModel {
     
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "codt")
+    @Column(name = "codt",nullable = false, unique = true)
     Integer codt;
 
-    @Column 
+    @Column(nullable=false,length=150)
     String titulo;
 
-    @Column
+    @Column(length = 1000)
     String resumen;
 
-    @Column
+    @Column(length = 20)
     String isbn;
 
     @Column 
@@ -62,12 +62,12 @@ public class TextosModel {
     @ManyToOne
     @JoinColumn(
         name = "coda", 
-        referencedColumnName = "coda"
+        referencedColumnName = "coda",nullable = false
     )
     private AreaModel areas;
 
     @ManyToOne
-    @JoinColumn(name = "code", referencedColumnName = "code")
+    @JoinColumn(name = "code", referencedColumnName = "code", nullable = false)
     private EditorialModel editorial;
 
     @JsonIgnore

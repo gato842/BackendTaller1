@@ -9,7 +9,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import lombok.Getter;
@@ -42,8 +41,6 @@ public class AutoresModel {
     Integer estado;
 
     @JsonIgnore
-    @ManyToMany
-    @JoinTable(
-        name = "texto_autor")
+    @ManyToMany(mappedBy = "autores")
     private List<TextosModel> textos;
 }

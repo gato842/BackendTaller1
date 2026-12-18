@@ -12,6 +12,7 @@ import com.proyecto.Backend.models.MprestamoModel;
 import com.proyecto.Backend.models.Dprestamo;
 import com.proyecto.Backend.models.EjemplaresModel;
 import com.proyecto.Backend.models.Dto.PrestamoRequestDTO;
+import com.proyecto.Backend.models.Dto.PrestamoResponseDTO;
 import com.proyecto.Backend.repository.DatosRepo;
 import com.proyecto.Backend.repository.DprestamoRepo;
 import com.proyecto.Backend.repository.EjemplaresRepo;
@@ -36,16 +37,22 @@ public class MprestamoService {
     @Autowired
     private UsuariosRepo usuariosRepo;
 
-    public List<MprestamoModel> getMprestamoRepo(String username) {
-        return mprestamoRepo.findByUsuario_Username(username);
+    @Transactional(readOnly = true)
+    public List<PrestamoResponseDTO> getMprestamoRepo(String username) {
+        return mprestamoRepo.findByUsuario_Username(username).stream()
+                .map(PrestamoResponseDTO::from)
+                .toList();
     }
 
-    public MprestamoModel getMprestamoRepoById(Integer id, String username) {
-        return mprestamoRepo.findByCodpAndUsuario_Username(id, username).orElse(null);
+    @Transactional(readOnly = true)
+    public PrestamoResponseDTO getMprestamoRepoById(Integer id, String username) {
+        return mprestamoRepo.findByCodpAndUsuario_Username(id, username)
+                .map(PrestamoResponseDTO::from)
+                .orElse(null);
     }
 
     @Transactional
-    public MprestamoModel anularPrestamo(Integer id, String username) {
+    public PrestamoResponseDTO anularPrestamo(Integer id, String username) {
         MprestamoModel prestamo = mprestamoRepo.findByCodpAndUsuario_Username(id, username).orElse(null);
         if (prestamo == null) {
             return null;
@@ -77,11 +84,11 @@ public class MprestamoService {
             dprestamoRepo.save(detalle);
         }
         prestamo.setEstado(0);
-        return mprestamoRepo.save(prestamo);
+        return PrestamoResponseDTO.from(mprestamoRepo.save(prestamo));
     }
 
     @Transactional
-    public MprestamoModel crearPrestamo(PrestamoRequestDTO request, String username) {
+    public PrestamoResponseDTO crearPrestamo(PrestamoRequestDTO request, String username) {
         if (request.getCodigosInventario() == null || request.getCodigosInventario().isEmpty()) {
             throw new IllegalArgumentException("Debe incluir al menos un ejemplar");
         }
@@ -126,6 +133,6 @@ public class MprestamoService {
             detalle.setMprestamo(prestamo);
             dprestamoRepo.save(detalle);
         }
-        return mprestamoRepo.findById(prestamo.getCodp()).orElse(prestamo);
+        return PrestamoResponseDTO.from(mprestamoRepo.findById(prestamo.getCodp()).orElse(prestamo));
     }
 }

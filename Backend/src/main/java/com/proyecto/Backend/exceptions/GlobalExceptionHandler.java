@@ -26,11 +26,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleDataIntegrityViolation(
         DataIntegrityViolationException ex
     ) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of( 
             "status", HttpStatus.CONFLICT.value(),
             "message", "Conflicto con un identificador o una relación existente; verifique los datos."
         ));
     }
+
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException ex) {
@@ -41,6 +42,20 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(PersonalException.class)
+    public ResponseEntity<ErrorResponse> handlePersonalException(PersonalException ex) {
+        HttpStatus status = ex.getStatus();
+        return ResponseEntity.status(status)
+                .body(new ErrorResponse(status.value(), ex.getMessage()));
+    }
+
+    @ExceptionHandler(DigitalDocumentException.class)
+    public ResponseEntity<ErrorResponse> handleDigitalDocumentException(DigitalDocumentException ex) {
+        HttpStatus status = ex.getStatus();
+        return ResponseEntity.status(status)
+                .body(new ErrorResponse(status.value(), ex.getMessage()));
     }
 
 }

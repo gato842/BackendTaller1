@@ -15,20 +15,25 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.proyecto.Backend.models.EjemplaresModel;
+import com.proyecto.Backend.models.TipoTex;
+import com.proyecto.Backend.models.TiposModel;
 import com.proyecto.Backend.models.TextosModel;
 import com.proyecto.Backend.repository.TextosRepo;
+import com.proyecto.Backend.repository.TipoTexRepo;
 
 class TextosServiceTest {
 
     private TextosService service;
     private TextosRepo repository;
+    private TipoTexRepo tipoTexRepository;
 
     @BeforeEach
     void setUp() {
         service = new TextosService();
         repository = mock(TextosRepo.class);
+        tipoTexRepository = mock(TipoTexRepo.class);
         ReflectionTestUtils.setField(service, "textosRepo", repository);
-        ReflectionTestUtils.setField(service, "tipoTexRepo", mock(com.proyecto.Backend.repository.TipoTexRepo.class));
+        ReflectionTestUtils.setField(service, "tipoTexRepo", tipoTexRepository);
         ReflectionTestUtils.setField(service, "tiposRepo", mock(com.proyecto.Backend.repository.TiposRepo.class));
     }
 
@@ -57,5 +62,35 @@ class TextosServiceTest {
 
         verify(repository, never()).save(texto);
         verify(repository, never()).deleteById(1);
+    }
+
+    @Test
+    void textListIncludesAssociatedTypeDetails() {
+        TextosModel texto = new TextosModel();
+        texto.setCodt(12);
+        texto.setTitulo("Redes");
+        texto.setEstado(1);
+
+        TiposModel tipo = new TiposModel();
+        tipo.setCodtipo(3);
+        tipo.setNombre("PDF");
+        tipo.setEstado(1);
+        tipo.setSw(1);
+
+        TipoTex relacion = new TipoTex();
+        relacion.setCodtx(25);
+        relacion.setCodt(texto);
+        relacion.setCodtipo(tipo);
+
+        when(repository.findByEstado(1)).thenReturn(List.of(texto));
+        when(tipoTexRepository.findByCodt_CodtIn(List.of(12))).thenReturn(List.of(relacion));
+
+        var resultado = service.getTextos(1);
+
+        assertEquals(1, resultado.size());
+        assertEquals("Redes", resultado.get(0).titulo());
+        assertEquals(1, resultado.get(0).tipoTexes().size());
+        assertEquals(3, resultado.get(0).tipoTexes().get(0).codtipo());
+        assertEquals("PDF", resultado.get(0).tipoTexes().get(0).nombre());
     }
 }

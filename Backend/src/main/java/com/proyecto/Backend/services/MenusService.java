@@ -45,11 +45,7 @@ public class MenusService {
 
     @Transactional
     public MenuResponseDTO create(MenuRequestDTO request) {
-        if (request.codm() == null) {
-            throw new IllegalArgumentException("El codigo del menu es obligatorio");
-        }
         MenuModel menu = new MenuModel();
-        menu.setCodm(request.codm());
         menu.setNombre(request.nombre().trim());
         menu.setEstado(1);
         menu.setProcesos(List.of());

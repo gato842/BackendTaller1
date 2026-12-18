@@ -14,6 +14,7 @@ import com.proyecto.Backend.models.Dprestamo;
 import com.proyecto.Backend.models.EjemplaresModel;
 import com.proyecto.Backend.models.MprestamoModel;
 import com.proyecto.Backend.models.Dto.DevolucionRequestDTO;
+import com.proyecto.Backend.models.Dto.DevolucionResponseDTO;
 import com.proyecto.Backend.repository.DdevolRepo;
 import com.proyecto.Backend.repository.DprestamoRepo;
 import com.proyecto.Backend.repository.EjemplaresRepo;
@@ -42,18 +43,23 @@ public class MdevolService {
     @Autowired
     private UsuariosRepo usuariosRepo;
 
-    public List<MdevolModel> getMdevolRepo(String username, Integer estado) {
-        return estado == null
+    @Transactional(readOnly = true)
+    public List<DevolucionResponseDTO> getMdevolRepo(String username, Integer estado) {
+        List<MdevolModel> devoluciones = estado == null
                 ? mdevolRepo.findByUsuario_Username(username)
                 : mdevolRepo.findByUsuario_UsernameAndEstado(username, estado);
+        return devoluciones.stream().map(DevolucionResponseDTO::from).toList();
     }
 
-    public MdevolModel getMdevolRepoById(Integer id, String username) {
-        return mdevolRepo.findByCoddAndUsuario_Username(id, username).orElse(null);
+    @Transactional(readOnly = true)
+    public DevolucionResponseDTO getMdevolRepoById(Integer id, String username) {
+        return mdevolRepo.findByCoddAndUsuario_Username(id, username)
+                .map(DevolucionResponseDTO::from)
+                .orElse(null);
     }
 
     @Transactional
-    public MdevolModel crearDevolucion(DevolucionRequestDTO request, String username) {
+    public DevolucionResponseDTO crearDevolucion(DevolucionRequestDTO request, String username) {
         if (request.getCodigosInventario() == null || request.getCodigosInventario().isEmpty()) {
             throw new IllegalArgumentException("Debe incluir al menos un ejemplar");
         }
@@ -107,11 +113,11 @@ public class MdevolService {
             ddevolRepo.save(detalle);
         }
 
-        return mdevolRepo.findById(devolucion.getCodd()).orElse(devolucion);
+        return DevolucionResponseDTO.from(mdevolRepo.findById(devolucion.getCodd()).orElse(devolucion));
     }
 
     @Transactional
-    public MdevolModel anularDevolucion(Integer id, String username) {
+    public DevolucionResponseDTO anularDevolucion(Integer id, String username) {
         MdevolModel devolucion = mdevolRepo.findByCoddAndUsuario_Username(id, username)
                 .orElse(null);
         if (devolucion == null) {
@@ -158,6 +164,6 @@ public class MdevolService {
             dprestamoRepo.save(detallePrestamo);
         }
         devolucion.setEstado(0);
-        return mdevolRepo.save(devolucion);
+        return DevolucionResponseDTO.from(mdevolRepo.save(devolucion));
     }
 }

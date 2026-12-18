@@ -1,8 +1,14 @@
 package com.proyecto.Backend;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.proyecto.Backend.models.MenuModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -38,8 +44,21 @@ class ApiRepositoriesSmokeTest {
         assertDoesNotThrow(() -> dprestamoRepo.findByMprestamo_CodpAndEstado(-1, 1));
         assertDoesNotThrow(() -> ddevolRepo.findByMdevol_Codd(-1));
         assertDoesNotThrow(() -> tipoTexRepo.findByCodt_CodtAndCodtipo_Codtipo(-1, -1));
+        assertDoesNotThrow(() -> tipoTexRepo.findByCodt_Codt(-1));
         assertDoesNotThrow(() -> menuRepo.findAllWithProcesos());
         assertDoesNotThrow(() -> menuRepo.getProc(-1));
         assertDoesNotThrow(() -> rolesRepo.getMenus(-1));
+    }
+
+    @Test
+    @Transactional
+    void databaseGeneratesMenuCodeWhenItIsOmitted() {
+        MenuModel menu = new MenuModel();
+        menu.setNombre("menu-id-generation-test");
+        menu.setEstado(1);
+        menu.setProcesos(List.of());
+        menu.setRoles(List.of());
+
+        assertNotNull(menuRepo.saveAndFlush(menu).getCodm());
     }
 }

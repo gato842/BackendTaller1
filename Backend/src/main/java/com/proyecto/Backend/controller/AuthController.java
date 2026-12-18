@@ -80,7 +80,7 @@ public class AuthController {
 
             return ResponseEntity.ok(response);
 
-        } catch (BadCredentialsException e) {
+        } catch (BadCredentialsException e) { 
             AuthResponseDTO response = AuthResponseDTO.builder()
                     .message("Usuario o contraseña incorrectos.")
                     .status(false)

@@ -13,7 +13,8 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
+
+import com.proyecto.Backend.exceptions.DigitalDocumentException;
 
 import jakarta.annotation.PostConstruct;
 
@@ -36,10 +37,10 @@ public class DigitalDocumentService {
 
     public String store(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Debe adjuntar un documento PDF.");
+            throw new DigitalDocumentException(HttpStatus.BAD_REQUEST, "Debe adjuntar un documento PDF.");
         }
         if (file.getSize() > maxFileSize) {
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "El documento supera el limite permitido.");
+            throw new DigitalDocumentException(HttpStatus.PAYLOAD_TOO_LARGE, "El documento supera el limite permitido.");
         }
 
         try (InputStream input = file.getInputStream()) {
@@ -47,10 +48,10 @@ public class DigitalDocumentService {
             if (signature.length != 5
                     || signature[0] != '%' || signature[1] != 'P' || signature[2] != 'D'
                     || signature[3] != 'F' || signature[4] != '-') {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El documento debe ser un PDF valido.");
+                throw new DigitalDocumentException(HttpStatus.BAD_REQUEST, "El documento debe ser un PDF valido.");
             }
         } catch (IOException exception) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo leer el documento.", exception);
+            throw new DigitalDocumentException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo leer el documento.", exception);
         }
 
         String fileName = UUID.randomUUID() + ".pdf";
@@ -58,7 +59,7 @@ public class DigitalDocumentService {
             Files.copy(input, resolve(fileName));
             return fileName;
         } catch (IOException exception) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo guardar el documento.", exception);
+            throw new DigitalDocumentException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo guardar el documento.", exception);
         }
     }
 
@@ -67,11 +68,11 @@ public class DigitalDocumentService {
         try {
             Resource resource = new UrlResource(file.toUri());
             if (!resource.exists() || !resource.isReadable()) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Documento digital no encontrado.");
+                throw new DigitalDocumentException(HttpStatus.NOT_FOUND, "Documento digital no encontrado.");
             }
             return resource;
         } catch (IOException exception) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo cargar el documento.", exception);
+            throw new DigitalDocumentException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo cargar el documento.", exception);
         }
     }
 
@@ -79,17 +80,17 @@ public class DigitalDocumentService {
         try {
             Files.deleteIfExists(resolve(fileName));
         } catch (IOException exception) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo limpiar el documento.", exception);
+            throw new DigitalDocumentException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo limpiar el documento.", exception);
         }
     }
 
     private Path resolve(String fileName) {
         if (fileName == null || !fileName.matches("[0-9a-fA-F-]{36}\\.pdf")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Identificador de documento invalido.");
+            throw new DigitalDocumentException(HttpStatus.BAD_REQUEST, "Identificador de documento invalido.");
         }
         Path file = root.resolve(fileName).normalize().toAbsolutePath();
         if (!file.startsWith(root) || file.equals(root)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Identificador de documento invalido.");
+            throw new DigitalDocumentException(HttpStatus.BAD_REQUEST, "Identificador de documento invalido.");
         }
         return file;
     }

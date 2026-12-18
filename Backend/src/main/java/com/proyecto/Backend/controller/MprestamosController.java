@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import com.proyecto.Backend.models.Dto.PrestamoRequestDTO;
+import com.proyecto.Backend.models.Dto.PrestamoResponseDTO;
 import org.springframework.security.core.Authentication;
 
 
@@ -28,18 +29,18 @@ public class MprestamosController {
     private MprestamoService mprestamoService;
 
     @GetMapping("get")
-    public List<MprestamoModel> get(Authentication authentication) {
+    public List<PrestamoResponseDTO> get(Authentication authentication) {
         return mprestamoService.getMprestamoRepo(authentication.getName());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MprestamoModel> getById(@PathVariable Integer id, Authentication authentication) {
-        MprestamoModel prestamo = mprestamoService.getMprestamoRepoById(id, authentication.getName());
+    public ResponseEntity<PrestamoResponseDTO> getById(@PathVariable Integer id, Authentication authentication) {
+        PrestamoResponseDTO prestamo = mprestamoService.getMprestamoRepoById(id, authentication.getName());
         return prestamo == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(prestamo);
     }
 
     @PostMapping
-    public ResponseEntity<MprestamoModel> crear(
+    public ResponseEntity<PrestamoResponseDTO> crear(
             @RequestBody PrestamoRequestDTO request,
             Authentication authentication) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -47,8 +48,8 @@ public class MprestamosController {
     }
 
     @PatchMapping("/{id}/anular")
-    public ResponseEntity<MprestamoModel> anular(@PathVariable Integer id, Authentication authentication) {
-        MprestamoModel anulada = mprestamoService.anularPrestamo(id, authentication.getName());
+    public ResponseEntity<PrestamoResponseDTO> anular(@PathVariable Integer id, Authentication authentication) {
+        PrestamoResponseDTO anulada = mprestamoService.anularPrestamo(id, authentication.getName());
         return anulada == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(anulada);
     }
 

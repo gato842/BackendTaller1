@@ -27,7 +27,7 @@ import com.proyecto.Backend.security.Jwt.JwtAuthenticationFilter;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Value("${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:[*],http://127.0.0.1:[*],capacitor://localhost}")
+    @Value("${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:[*],http://127.0.0.1:[*],https://localhost,https://localhost:[*],capacitor://localhost}")
     private String allowedOrigins;
 
     @Autowired
@@ -59,7 +59,15 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/textos", "/textos/**", "/ejemplares", "/ejemplares/**",
                                 "/roles", "/roles/**", "/menu", "/menu/**")
                                 .hasAuthority("ROLE_ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/digitales/**").permitAll()
+                        // Invitados pueden buscar el catálogo y consultar los valores de sus filtros.
+                        .requestMatchers(HttpMethod.GET,
+                                "/textos/buscar",
+                                "/digitales/buscar",
+                                "/api/areas",
+                                "/autores/autores",
+                                "/editorial/editoriales",
+                                "/tipos/tipos")
+                                .permitAll()
                         // Las imágenes se muestran en el frontend como recursos públicos; las cargas siguen protegidas.
                         .requestMatchers(HttpMethod.GET, "/media/**").permitAll()
                         // 3. Rutas públicas

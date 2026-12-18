@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import com.proyecto.Backend.models.Dto.DevolucionRequestDTO;
+import com.proyecto.Backend.models.Dto.DevolucionResponseDTO;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,20 +29,20 @@ public class MdevolController {
     private MdevolService mdevolService;
 
     @GetMapping("/get")
-    public List<MdevolModel> get(
+    public List<DevolucionResponseDTO> get(
             Authentication authentication,
             @RequestParam(required = false) Integer estado) {
         return mdevolService.getMdevolRepo(authentication.getName(), estado);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MdevolModel> getById(@PathVariable Integer id, Authentication authentication) {
-        MdevolModel devolucion = mdevolService.getMdevolRepoById(id, authentication.getName());
+    public ResponseEntity<DevolucionResponseDTO> getById(@PathVariable Integer id, Authentication authentication) {
+        DevolucionResponseDTO devolucion = mdevolService.getMdevolRepoById(id, authentication.getName());
         return devolucion == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(devolucion);
     }
 
     @PostMapping
-    public ResponseEntity<MdevolModel> crear(
+    public ResponseEntity<DevolucionResponseDTO> crear(
             @RequestBody DevolucionRequestDTO request,
             Authentication authentication) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -49,8 +50,8 @@ public class MdevolController {
     }
 
     @PatchMapping("/{id}/anular")
-    public ResponseEntity<MdevolModel> anular(@PathVariable Integer id, Authentication authentication) {
-        MdevolModel anulada = mdevolService.anularDevolucion(id, authentication.getName());
+    public ResponseEntity<DevolucionResponseDTO> anular(@PathVariable Integer id, Authentication authentication) {
+        DevolucionResponseDTO anulada = mdevolService.anularDevolucion(id, authentication.getName());
         return anulada == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(anulada);
     }
 

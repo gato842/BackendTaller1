@@ -111,12 +111,12 @@ Los errores de validación devuelven `400`, la falta de autenticación `401`, pe
 
 ### Acceso desde Ionic en la misma red Wi-Fi
 
-El backend escucha en `0.0.0.0:5430` por defecto. Conecta el teléfono y el equipo del backend a la misma Wi-Fi; en Windows, ejecuta `ipconfig` y usa la IPv4 del adaptador Wi-Fi como host de API en Ionic, por ejemplo `http://192.168.1.20:5430`. No uses `localhost` desde el teléfono. La base PostgreSQL no necesita exponerse a la red.
+El backend escucha en `0.0.0.0:5430` por defecto. Conecta el teléfono y el equipo del backend a la misma Wi-Fi; en Windows, ejecuta `ipconfig` y usa la IPv4 del adaptador Wi-Fi como host de API en Ionic, por ejemplo `http://10.110.16.29:5430`. No uses `localhost` desde el teléfono. La base PostgreSQL no necesita exponerse a la red.
 
 Si pruebas Ionic en el navegador de otro dispositivo con `ionic serve --external`, permite su origen exacto en CORS. Ajusta la IP y ejecuta en PowerShell antes de iniciar el backend:
 
 ```powershell
-$env:CORS_ALLOWED_ORIGIN_PATTERNS = "http://localhost:[*],http://127.0.0.1:[*],https://localhost,https://localhost:[*],capacitor://localhost,http://192.168.1.20:[*]"
+$env:CORS_ALLOWED_ORIGIN_PATTERNS = "http://localhost:[*],http://127.0.0.1:[*],https://localhost,https://localhost:[*],capacitor://localhost,http://10.110.16.29:[*]"
 .\mvnw.cmd spring-boot:run
 ```
 

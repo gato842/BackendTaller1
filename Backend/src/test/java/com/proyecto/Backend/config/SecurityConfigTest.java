@@ -17,7 +17,7 @@ class SecurityConfigTest {
         ReflectionTestUtils.setField(
                 securityConfig,
                 "allowedOrigins",
-                "https://localhost,capacitor://localhost,http://localhost,http://192.168.1.20:[*]");
+                "https://localhost,capacitor://localhost,http://localhost,http://10.110.16.29:[*]");
 
         CorsConfiguration cors = securityConfig.corsConfigurationSource()
                 .getCorsConfiguration(new MockHttpServletRequest());
@@ -25,8 +25,8 @@ class SecurityConfigTest {
         assertEquals("https://localhost", cors.checkOrigin("https://localhost"));
         assertEquals("capacitor://localhost", cors.checkOrigin("capacitor://localhost"));
         assertEquals("http://localhost", cors.checkOrigin("http://localhost"));
-        assertEquals("http://192.168.1.20:8100", cors.checkOrigin("http://192.168.1.20:8100"));
-        assertNull(cors.checkOrigin("http://192.168.1.21:8100"));
+        assertEquals("http://10.110.16.29:8100", cors.checkOrigin("http://10.110.16.29:8100"));
+        assertNull(cors.checkOrigin("http://10.110.16.30:8100"));
         assertTrue(cors.getAllowedHeaders().contains("Authorization"));
         assertTrue(cors.getAllowedMethods().contains("OPTIONS"));
     }

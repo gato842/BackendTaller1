@@ -27,7 +27,7 @@ import com.proyecto.Backend.security.Jwt.JwtAuthenticationFilter;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Value("${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:[*],http://127.0.0.1:[*],https://localhost,https://localhost:[*],capacitor://localhost}")
+    @Value("${CORS_ALLOWED_ORIGIN_PATTERNS:http://localhost:[*],http://127.0.0.1:[*],https://localhost,https://localhost:[*],capacitor://localhost,http://10.110.16.29:[*]}")
     private String allowedOrigins;
 
     @Autowired

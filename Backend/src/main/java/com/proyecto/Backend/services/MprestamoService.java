@@ -133,6 +133,7 @@ public class MprestamoService {
             detalle.setMprestamo(prestamo);
             dprestamoRepo.save(detalle);
         }
-        return PrestamoResponseDTO.from(mprestamoRepo.findById(prestamo.getCodp()).orElse(prestamo));
+        prestamo.setDprestamos(dprestamoRepo.findByMprestamo_Codp(prestamo.getCodp()));
+        return PrestamoResponseDTO.from(prestamo);
     }
 }

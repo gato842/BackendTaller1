@@ -63,7 +63,10 @@ class LoanResponseDTOTest {
                 objectMapper.writeValueAsString(PrestamoResponseDTO.from(prestamo)));
         assertEquals(12, loanJson.get("codp").asInt());
         assertEquals(123, loanJson.get("ci").get("ci").asInt());
+        assertEquals("Ana", loanJson.get("ci").get("persona").get("nombre").asText());
         assertEquals(31, loanJson.get("dprestamos").get(0).get("ejemplar").get("codinv").asInt());
+        assertEquals("Libro", loanJson.get("dprestamos").get(0).get("ejemplar").get("texto").get("titulo").asText());
+        assertEquals("ISBN-1", loanJson.get("dprestamos").get(0).get("ejemplar").get("texto").get("isbn").asText());
         assertTrue(loanJson.get("usuario").has("username"));
         assertFalse(loanJson.toString().contains("authorities"));
         assertFalse(loanJson.toString().contains("must-not-be-returned"));
